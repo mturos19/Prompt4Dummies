@@ -1,0 +1,111 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Pith Settings</title>
+  <link rel="stylesheet" href="../ui/theme.css">
+  <link rel="stylesheet" href="options.css">
+</head>
+<body>
+  <main>
+    <header class="hero">
+      <span class="logo"><svg viewBox="0 0 24 24" aria-hidden="true"><rect x="10.9" y="3.5" width="2.2" height="17" rx="1.1" fill="currentColor"/><path d="M8.6 12 2.8 6.6v10.8zM15.4 12l5.8-5.4v10.8z" fill="currentColor"/></svg></span>
+      <div class="hero-text">
+        <h1>Pith</h1>
+        <p>Squeeze rambling prompts into lean ones. Fewer tokens, same answer.</p>
+      </div>
+      <div class="stat" id="stat">
+        <b id="statSaved">0</b>
+        <span>tokens saved</span>
+      </div>
+    </header>
+
+    <section class="card">
+      <h2>How to use it</h2>
+      <div class="how">
+        <div class="how-item">
+          <span class="how-n">1</span>
+          <div><b>In ChatGPT, Claude &amp; co.</b><br>Type your prompt, then click the <span class="mini-pill">Squeeze</span> button above the message box. Review the changes and press <b>Replace</b>.</div>
+        </div>
+        <div class="how-item">
+          <span class="how-n">2</span>
+          <div><b>In any text box</b><br>Press <kbd id="shortcut">Alt+Shift+P</kbd> or right-click → <b>Squeeze prompt</b>. Select part of the text to squeeze just that part.</div>
+        </div>
+        <div class="how-item">
+          <span class="how-n">3</span>
+          <div><b>From the toolbar</b><br>Click the extension icon, paste text and press <kbd>Ctrl</kbd>+<kbd>Enter</kbd>.</div>
+        </div>
+      </div>
+      <p class="hint">Change the shortcut at <a href="#" id="openShortcuts">chrome://extensions/shortcuts</a>.</p>
+    </section>
+
+    <section class="card">
+      <h2>Strength</h2>
+      <p class="sub">Your default. You can switch strength any time in the Squeeze panel or the popup.</p>
+      <div class="strengths" role="radiogroup" aria-label="Default strength">
+        <label class="strength"><input type="radio" name="strength" value="light"><span class="s-title">Light</span><span class="s-desc">Greetings, thanks, politeness</span></label>
+        <label class="strength"><input type="radio" name="strength" value="balanced"><span class="s-title">Balanced <em>recommended</em></span><span class="s-desc">Plus filler, wordy phrases, repeats</span></label>
+        <label class="strength"><input type="radio" name="strength" value="aggressive"><span class="s-title">Max</span><span class="s-desc">Plus articles and hedges (telegraphic)</span></label>
+        <label class="strength"><input type="radio" name="strength" value="ai"><span class="s-title"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 2c.7 5.6 2.9 8.3 8.5 9-5.6.7-7.8 3.4-8.5 9-.7-5.6-2.9-8.3-8.5-9 5.6-.7 7.8-3.4 8.5-9z" fill="currentColor"/></svg>AI rewrite</span><span class="s-desc">Claude restructures it (API key)</span></label>
+      </div>
+      <div class="preview">
+        <div class="preview-head"><span>Preview</span><span class="preview-stats" id="previewStats"></span></div>
+        <div class="diff" id="preview"></div>
+      </div>
+      <div class="toggle-row">
+        <div><b>Remove emoji and emoticons</b><span>Each one costs 1 to 3 tokens.</span></div>
+        <label class="switch"><input type="checkbox" id="stripEmoji"><span></span></label>
+      </div>
+    </section>
+
+    <section class="card">
+      <h2>In AI chat apps</h2>
+      <div class="toggle-row">
+        <div><b>Show the Squeeze button</b><span>Floats above the message box while you type.</span></div>
+        <label class="switch"><input type="checkbox" id="showButton"><span></span></label>
+      </div>
+      <div class="sites" id="sites"></div>
+      <div class="toggle-row">
+        <div><b>Replace instantly</b><span>Skip the preview panel. You can still undo from the confirmation.</span></div>
+        <label class="switch"><input type="checkbox" id="applyInstantly"><span></span></label>
+      </div>
+    </section>
+
+    <section class="card">
+      <h2>Claude API <span class="tag">for AI rewrite</span></h2>
+      <p class="sub">Local squeezing is free and works offline. AI rewrite sends the prompt to Claude with your own key; each rewrite is a small paid API call.</p>
+      <label class="field">
+        <span>API key</span>
+        <span class="key-row">
+          <input class="input" type="password" id="apiKey" placeholder="sk-ant-…" autocomplete="off" spellcheck="false">
+          <button class="btn" type="button" id="toggleKey">Show</button>
+          <button class="btn" type="button" id="testKey">Test</button>
+        </span>
+        <span class="key-status" id="keyStatus" role="status"></span>
+      </label>
+      <label class="field">
+        <span>Model</span>
+        <select id="model"></select>
+      </label>
+      <p class="hint">Create a key in the <a href="https://platform.claude.com/" target="_blank" rel="noopener">Claude Console</a>. It is stored only in this browser profile and sent only to <code>api.anthropic.com</code>. Testing a key is free.</p>
+    </section>
+
+    <section class="card">
+      <h2>Privacy &amp; data</h2>
+      <div class="toggle-row">
+        <div><b>Keep a history of recent prompts</b><span>The last 30 prompts you used, stored only in this browser.</span></div>
+        <label class="switch"><input type="checkbox" id="keepHistory"><span></span></label>
+      </div>
+      <div class="data-row">
+        <button class="btn" type="button" id="clearHistory">Clear history</button>
+        <button class="btn" type="button" id="resetStats">Reset token counter</button>
+      </div>
+      <p class="hint">Local mode never sends your text anywhere. The extension only reads a page when you use it, or the message box on the chat sites listed above.</p>
+    </section>
+  </main>
+
+  <div class="saved-toast" id="savedToast" role="status" hidden>Saved</div>
+  <script type="module" src="options.js"></script>
+</body>
+</html>
