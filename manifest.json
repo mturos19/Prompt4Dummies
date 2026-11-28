@@ -1,7 +1,7 @@
 {
   "manifest_version": 3,
-  "name": "Pith",
-  "short_name": "Pith",
+  "name": "Prompt4Dummies",
+  "short_name": "Prompt4Dummies",
   "version": "1.1.0",
   "description": "Turn rambling, sloppy text into a lean prompt that uses fewer tokens. One-click Squeeze button in ChatGPT, Claude, Gemini and more.",
   "minimum_chrome_version": "116",
@@ -12,7 +12,7 @@
     "128": "icons/icon128.png"
   },
   "action": {
-    "default_title": "Pith",
+    "default_title": "Prompt4Dummies",
     "default_popup": "popup/popup.html",
     "default_icon": {
       "16": "icons/icon16.png",

@@ -1,4 +1,4 @@
-# Pith
+# Prompt4Dummies
 
 A Chrome extension that squeezes rambling, sloppy prompts into lean ones: fewer tokens, same answer.
 
