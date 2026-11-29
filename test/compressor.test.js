@@ -9,11 +9,11 @@ const X = (s) => compress(s, { level: "aggressive" });
 test("strips greeting, politeness, filler, emoji and sign-off", () => {
   assert.equal(
     B("hey chatgpt!! so basically i was wondering if you could pls help me write a python script that reads a csv file and stuff lol 😅 thanks in advance!!"),
-    "Help me write a python script that reads a csv file",
+    "Write a python script that reads a csv file",
   );
   assert.equal(
     B("Hi,\nCan you please explain what `useEffect` does in React? I hope this makes sense. Thanks!"),
-    "Explain what `useEffect` does in React?",
+    "Explain what `useEffect` does in React.",
   );
 });
 
@@ -40,8 +40,62 @@ test("leaves meaning-bearing text alone", () => {
     "Use the so-called factory pattern",
     "Explain BC dates",
     "Give a toast that ends with cheers",
+    "Make me laugh.",
+    "Help me with my essay.",
+    "Tell me what you think it is.",
+    "Show me how to do it.",
+    "Say sorry to my mom in French.",
+    "What kind of dog is best for a small flat?",
+    "Is this diet good for me?",
+    "List comprehension or a for loop?",
+    "Write a story about a little dog.",
+    "Can you swim in the Dead Sea?",
+    "Could you be wrong about this?",
+    "Would you rather be a cat or a dog?",
+    "Will you remember this conversation?",
+    "Show me the code for a linked list in C.",
   ];
   for (const s of unchanged) assert.equal(B(s), s, `changed: ${s}`);
+  assert.equal(B("The following steps are required: install, run."), "These steps are required: install, run.");
+});
+
+test("request wrappers become direct instructions", () => {
+  assert.equal(B("Is there any way that you could rewrite the following paragraph so that it sounds more professional?"), "Rewrite this paragraph so that it sounds more professional.");
+  assert.equal(B("If you could give me an example that would be great."), "Give an example.");
+  assert.equal(B("I would really appreciate it if you could make it shorter."), "Make it shorter.");
+  assert.equal(B("Good morning! I am writing to ask if you could possibly help me come up with a name."), "Come up with a name.");
+  assert.equal(B("I'm learning Spanish and I was wondering if you could make me a study plan."), "I'm learning Spanish. Make a study plan.");
+  assert.equal(B("Can you write that in Python for me?"), "Write that in Python.");
+  assert.equal(B("I need you to help me understand how DNS works."), "Explain how DNS works.");
+  assert.equal(B("Could you maybe give me some tips?"), "Give some tips.");
+});
+
+test("question wrappers are unwrapped", () => {
+  assert.equal(B("Can you please tell me what the capital of Australia is?"), "What is the capital of Australia?");
+  assert.equal(B("Do you have any idea why it crashes?"), "Why it crashes?");
+  assert.equal(B("I have been trying to figure out for a really long time how to center a div."), "How to center a div.");
+  assert.equal(B("Can you take a look at it and tell me what is wrong with it?"), "What is wrong with it?");
+  assert.equal(B("Basically what I want to do is I want to create a function."), "I want to create a function.");
+});
+
+test("apologies go, without leaving fragments", () => {
+  assert.equal(B("Sorry if this is a dumb question! How do loops work?"), "How do loops work?");
+  assert.equal(B("I'm really sorry to bother you, but can you explain recursion?"), "Explain recursion.");
+  assert.equal(B("This might be a stupid question, but what is DNS?"), "What is DNS?");
+});
+
+test("labels keep their colon", () => {
+  assert.equal(B("Here's the paragraph: we did well."), "Paragraph: we did well.");
+  assert.equal(B("Summarize this article. Here it is: Prices rose."), "Summarize this article: Prices rose.");
+  assert.equal(B("I just need the main points."), "I need the main points.");
+});
+
+test("max keeps articles that carry meaning", () => {
+  assert.equal(X("I read a few articles."), "I read a few articles.");
+  assert.equal(X("Study 30 minutes a day."), "Study 30 minutes a day.");
+  assert.equal(X("Make it fun but not over the top."), "Make it fun but not over the top.");
+  assert.equal(X("What kind of dog is best?"), "What kind of dog is best?");
+  assert.equal(X("Write me a poem. What do you think?"), "Write poem.");
 });
 
 test("never touches code, quotes, URLs, emails or paths", () => {
@@ -55,7 +109,7 @@ test("never touches code, quotes, URLs, emails or paths", () => {
 
 test("text-speak", () => {
   assert.equal(B("I need you to rewrite this w/o the intro bc it's too long, u know what i mean"), "Rewrite this without the intro because it's too long");
-  assert.equal(B("Can u help me?"), "Help me?");
+  assert.equal(B("Can u help me?"), "Help me.");
 });
 
 test("light level keeps filler and wordy phrases", () => {

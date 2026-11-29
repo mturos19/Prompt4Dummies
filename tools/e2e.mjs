@@ -277,7 +277,7 @@ try {
     i.value = "hey!! can you pls explain how DNS works in order to debug my site? I have tried everything lol. thanks in advance!!";
     i.dispatchEvent(new Event('input')); document.querySelector('#go').click(); }`);
   const popOut = await waitExpr(pop.sessionId, "!document.querySelector('#result').hidden && document.querySelector('#output').value");
-  check("popup: produces optimized text", popOut === "Explain how DNS works to debug my site? I have tried everything.", popOut);
+  check("popup: produces optimized text", popOut === "Explain how DNS works to debug my site. I have tried everything.", popOut);
   check("popup: shows savings + diff", await waitExpr(pop.sessionId, "/\\u2212\\d+%/.test(document.querySelector('#pct').textContent) && document.querySelectorAll('#diff del').length > 0"));
   await shot(pop.sessionId, "popup");
   await send("Emulation.setEmulatedMedia", { features: [{ name: "prefers-color-scheme", value: "light" }] }, pop.sessionId);

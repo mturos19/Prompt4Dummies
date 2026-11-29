@@ -3,19 +3,19 @@
 **Your prompts, minus the fluff.** A Chrome extension that trims greetings, filler and hedging from what you type into ChatGPT, Claude and co. You get the same answer for fewer tokens.
 
 <p align="center">
-  <img src="docs/panel-light.png" alt="The Squeeze panel over a chat box, with removed words struck through and a 33 to 11 token count (−67%)" width="780">
+  <img src="docs/panel-light.png" alt="The Squeeze panel over a chat box, with removed words struck through and a 33 to 9 token count (−73%)" width="780">
 </p>
 
 > **hey!! so basically i was wondering if you could pls help me write a python script that reads a csv file and stuff lol thanks in advance!!**
 >
-> becomes **Help me write a python script that reads a csv file** (33 → 11 tokens, −67%)
+> becomes **Write a python script that reads a csv file** (33 → 9 tokens, −73%)
 
 ## One click, right where you type
 
 A **Squeeze** button sits above the message box with a live token count. Click it to see exactly what gets cut, then press **Replace** (and **Undo** if you change your mind).
 
 <p align="center">
-  <img src="docs/before-after.png" alt="Before: the rambling prompt with a Squeeze button showing about 33 tokens. After: the trimmed prompt, a 'Saved ~22 tokens' toast with Undo, and the button now showing about 11." width="780">
+  <img src="docs/before-after.png" alt="Before: the rambling prompt with a Squeeze button showing about 33 tokens. After: the trimmed prompt, a 'Saved ~24 tokens' toast with Undo, and the button now showing about 9." width="780">
 </p>
 
 Works on **ChatGPT, Claude, Gemini, Perplexity, DeepSeek, Grok, Copilot and Le Chat**, in light and dark themes:
@@ -30,8 +30,8 @@ Anywhere else, select text and press **Alt+Shift+P**, or right-click and choose 
 
 | | What goes |
 |---|---|
-| **Light** | Greetings, thanks, sign-offs, "please", "Could you…" wrappers |
-| **Balanced** | Plus filler (basically, lol, tbh), wordy phrases ("in order to" → "to"), text-speak, repeated sentences |
+| **Light** | Greetings, thanks, sign-offs, apologies, "please", and wrappers like "Is there any way you could…" or "If you could X, that would be great" |
+| **Balanced** | Plus filler (basically, lol, tbh), wordy phrases ("in order to" → "to"), text-speak, repeated sentences, and roundabout asks: "help me write X for me" → "Write X", "tell me what the capital is" → "What is the capital?" |
 | **Max** | Plus articles, intensifiers and hedges ("I think"), for a telegraphic style |
 | **AI** | Claude rewrites the prompt using your own API key |
 
@@ -68,6 +68,7 @@ No build step and no dependencies.
 
 ```sh
 npm test                           # unit tests
+npm run bench                      # token savings per strength on 30 real-world prompts
 npm run e2e                        # end-to-end run in headless Chrome (needs openssl)
 npm run e2e -- --shots shots       # same, saving screenshots
 python tools/make_icons.py         # regenerate icons (needs Pillow)
