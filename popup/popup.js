@@ -229,9 +229,9 @@ $("insert").addEventListener("click", async () => {
     const [res] = await chrome.scripting.executeScript({
       target: { tabId: page.tabId, frameIds: [0] },
       func: async (value, useGrab) => {
-        const E = globalThis.__pithEditor;
+        const E = globalThis.__prompt4dummiesEditor;
         if (!E) return "failed";
-        let st = useGrab ? globalThis.__pithPopupGrab : null;
+        let st = useGrab ? globalThis.__prompt4dummiesPopupGrab : null;
         if (!st || !st.el.isConnected) {
           const c = E.findComposer();
           st = c && E.stateFor(c);
@@ -271,11 +271,11 @@ async function probePage() {
     const [res] = await chrome.scripting.executeScript({
       target: { tabId: tab.id, frameIds: [0] },
       func: () => {
-        const E = globalThis.__pithEditor;
+        const E = globalThis.__prompt4dummiesEditor;
         const c = E && E.findComposer();
         if (!c) return { hasComposer: false, text: "" };
         const st = E.grab(c);
-        globalThis.__pithPopupGrab = st;
+        globalThis.__prompt4dummiesPopupGrab = st;
         return { hasComposer: true, text: st.text, scope: st.scope };
       },
     });

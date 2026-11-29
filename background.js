@@ -4,7 +4,7 @@ import { getSettings, optimize, recordUse, strengthOf, strengthPatch, STRENGTHS 
 import { estimateTokens, savings } from "./lib/compressor.js";
 import { siteFor } from "./lib/sites.js";
 
-const MENU_ID = "pith-optimize";
+const MENU_ID = "prompt4dummies-optimize";
 const CONTENT_FILES = ["content/editor.js", "content/overlay.js"];
 
 chrome.runtime.onInstalled.addListener((details) => {
@@ -25,7 +25,7 @@ async function shortcutLabel() {
 
 // ---------------------------------------------------------------- messages
 const handlers = {
-  async "pith:hello"(msg, sender) {
+  async "prompt4dummies:hello"(msg, sender) {
     const s = await getSettings();
     const site = siteFor(hostOf(sender.url || sender.tab?.url));
     return {
@@ -36,28 +36,28 @@ const handlers = {
       shortcut: await shortcutLabel(),
     };
   },
-  async "pith:optimize"(msg) {
+  async "prompt4dummies:optimize"(msg) {
     if (typeof msg.text !== "string") return { error: "Nothing to optimize." };
     const s = await getSettings();
     const strength = STRENGTHS.includes(msg.strength) ? msg.strength : strengthOf(s);
     return optimize(msg.text, { ...s, ...strengthPatch(strength) });
   },
-  async "pith:estimate"(msg) {
+  async "prompt4dummies:estimate"(msg) {
     return { tokens: estimateTokens(String(msg.text || "")) };
   },
-  async "pith:estimatePair"(msg) {
+  async "prompt4dummies:estimatePair"(msg) {
     return savings(String(msg.before || ""), String(msg.after || ""));
   },
-  async "pith:setStrength"(msg) {
+  async "prompt4dummies:setStrength"(msg) {
     if (STRENGTHS.includes(msg.strength)) await chrome.storage.local.set(strengthPatch(msg.strength));
     return { ok: true };
   },
-  async "pith:commit"(msg, sender) {
+  async "prompt4dummies:commit"(msg, sender) {
     if (typeof msg.before !== "string" || typeof msg.after !== "string") return { ok: false };
     await recordUse({ before: msg.before, after: msg.after, engine: msg.engine, site: msg.site || hostOf(sender.url || sender.tab?.url) });
     return { ok: true };
   },
-  async "pith:openOptions"() {
+  async "prompt4dummies:openOptions"() {
     await chrome.runtime.openOptionsPage();
     return { ok: true };
   },
@@ -91,7 +91,7 @@ async function flashBadge(tabId, title) {
     await chrome.action.setTitle({ tabId, title });
     setTimeout(() => {
       chrome.action.setBadgeText({ tabId, text: "" }).catch(() => {});
-      chrome.action.setTitle({ tabId, title: "Pith" }).catch(() => {});
+      chrome.action.setTitle({ tabId, title: "Prompt4Dummies" }).catch(() => {});
     }, 5000);
   } catch { /* tab closed */ }
 }
@@ -112,11 +112,11 @@ async function trigger(tabId, frameId, selectionText) {
     await chrome.scripting.executeScript({ target, files: CONTENT_FILES });
     await chrome.scripting.executeScript({
       target,
-      func: (sel) => globalThis.__pithOverlay?.trigger({ selectionText: sel }),
+      func: (sel) => globalThis.__prompt4dummiesOverlay?.trigger({ selectionText: sel }),
       args: [selectionText],
     });
   } catch (e) {
     // chrome:// pages, the Web Store, the PDF viewer etc. don't allow scripts.
-    flashBadge(tabId, `Pith can't run on this page (${e?.message || e}).`);
+    flashBadge(tabId, `Prompt4Dummies can't run on this page (${e?.message || e}).`);
   }
 }

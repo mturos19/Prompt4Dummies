@@ -3,8 +3,8 @@
 // Classic content script; needs content/editor.js loaded first. Everything is
 // rendered in a closed shadow root so the page's CSS can't reach it.
 (() => {
-  if (globalThis.__pithOverlay) return;
-  const E = globalThis.__pithEditor;
+  if (globalThis.__prompt4dummiesOverlay) return;
+  const E = globalThis.__prompt4dummiesEditor;
   if (!E) return;
 
   // ---------------------------------------------------------------- messaging
@@ -27,7 +27,7 @@
   let cfg = { auto: false, applyInstantly: false, strength: "balanced", hasKey: false, shortcut: "" };
   const ready = refreshConfig();
   async function refreshConfig() {
-    const res = await send({ type: "pith:hello" });
+    const res = await send({ type: "prompt4dummies:hello" });
     if (res) cfg = res;
     schedule();
   }
@@ -156,7 +156,7 @@
   `;
 
   // ---------------------------------------------------------------- DOM
-  const host = document.createElement("pith-overlay");
+  const host = document.createElement("prompt4dummies-overlay");
   host.style.cssText = "all:initial;position:fixed;top:0;left:0;width:0;height:0;z-index:2147483647;";
   const root = host.attachShadow({ mode: "closed" });
 
@@ -168,7 +168,7 @@
     try {
       el.innerHTML = html;
     } catch {
-      ttPolicy ??= globalThis.trustedTypes?.createPolicy("pith", { createHTML: (x) => x });
+      ttPolicy ??= globalThis.trustedTypes?.createPolicy("prompt4dummies", { createHTML: (x) => x });
       el.innerHTML = ttPolicy.createHTML(html);
     }
   };
@@ -186,7 +186,7 @@
       <button class="pill" type="button" hidden aria-label="Squeeze this prompt">
         ${ICON_SQUEEZE}<span>Squeeze</span><span class="count">~0</span>
       </button>
-      <div class="panel" role="dialog" aria-label="Pith" tabindex="-1" hidden>
+      <div class="panel" role="dialog" aria-label="Prompt4Dummies" tabindex="-1" hidden>
         <div class="head">
           <div class="brand"><span class="logo">${ICON_SQUEEZE}</span>Squeeze</div>
           <div class="seg" role="radiogroup" aria-label="Strength">
@@ -312,7 +312,7 @@
       schedule();
       if (composerText === lastEstimated) return;
       lastEstimated = composerText;
-      const res = await send({ type: "pith:estimate", text: composerText });
+      const res = await send({ type: "prompt4dummies:estimate", text: composerText });
       if (res && typeof res.tokens === "number") ui.count.textContent = `~${res.tokens.toLocaleString()}`;
     }, 250);
   }
@@ -487,7 +487,7 @@
     if (res.warning) {
       const needsKey = panel.strength === "ai" && !cfg.hasKey;
       note(needsKey ? "AI mode needs your Claude API key. Showing local compression for now." : res.warning,
-        needsKey ? { label: "Add key", fn: () => send({ type: "pith:openOptions" }) } : null);
+        needsKey ? { label: "Add key", fn: () => send({ type: "prompt4dummies:openOptions" }) } : null);
     } else if (res.text === panel.grab.text) {
       note(panel.strength === "ai" ? "Already lean: Claude kept it as is." : "Already lean at this strength. Try Max or AI.");
     } else if (!panel.staleNote) {
@@ -503,7 +503,7 @@
     p.edited = null;
     p.editedTokens = null;
     render();
-    const res = await send({ type: "pith:optimize", text: p.grab.text, strength: p.strength });
+    const res = await send({ type: "prompt4dummies:optimize", text: p.grab.text, strength: p.strength });
     if (panel !== p || seq !== p.seq) return;
     p.loading = false;
     if (!res || res.error) {
@@ -542,7 +542,7 @@
 
   async function report(status, { el, before, after, fullBefore, engine }) {
     estimateSoon(); // refresh the button's token count
-    const stats = await send({ type: "pith:estimatePair", before, after });
+    const stats = await send({ type: "prompt4dummies:estimatePair", before, after });
     const label = stats ? `Saved ~${Math.max(0, stats.saved).toLocaleString()} tokens (${fmtPct(stats)})` : "Prompt optimized";
     const undo = {
       label: "Undo",
@@ -556,15 +556,15 @@
     };
     if (status === "inserted") {
       toast(label, { action: undo });
-      send({ type: "pith:commit", before, after, engine });
+      send({ type: "prompt4dummies:commit", before, after, engine });
     } else if (status === "uncertain") {
       E.copyText(after);
       toast(`${label}. Check the text box; the result is also on your clipboard.`, { action: undo, ms: 9000 });
-      send({ type: "pith:commit", before, after, engine });
+      send({ type: "prompt4dummies:commit", before, after, engine });
     } else {
       const ok = E.copyText(after);
       toast(ok ? "This text box can't be edited, so the result was copied to your clipboard." : "Couldn't insert or copy the result.", { error: !ok });
-      if (ok) send({ type: "pith:commit", before, after, engine });
+      if (ok) send({ type: "prompt4dummies:commit", before, after, engine });
     }
   }
 
@@ -601,7 +601,7 @@
     const ok = E.copyText(text);
     closePanel();
     toast(ok ? "Copied the optimized prompt." : "Couldn't copy to the clipboard.", { error: !ok });
-    if (ok) send({ type: "pith:commit", before: p.grab.text, after: text, engine: p.result.engine });
+    if (ok) send({ type: "prompt4dummies:commit", before: p.grab.text, after: text, engine: p.result.engine });
   }
 
   // ---------------------------------------------------------------- events
@@ -620,7 +620,7 @@
       if (!panel || panel.strength === b.dataset.s) return;
       panel.strength = b.dataset.s;
       cfg.strength = panel.strength;
-      send({ type: "pith:setStrength", strength: panel.strength });
+      send({ type: "prompt4dummies:setStrength", strength: panel.strength });
       panel.staleNote = false;
       renderStrength();
       run();
@@ -634,7 +634,7 @@
     panel.edited = ui.edit.value;
     clearTimeout(editTimer);
     editTimer = setTimeout(async () => {
-      const res = await send({ type: "pith:estimate", text: ui.edit.value });
+      const res = await send({ type: "prompt4dummies:estimate", text: ui.edit.value });
       if (panel && res) {
         panel.editedTokens = res.tokens;
         render();
@@ -676,7 +676,7 @@
       setComposer(g.el);
       if (!cfg.applyInstantly) return openPanel(g), "panel";
       if (cfg.strength === "ai") toast("Claude is rewriting your prompt…", { ms: 60000 });
-      const res = await send({ type: "pith:optimize", text: g.text });
+      const res = await send({ type: "prompt4dummies:optimize", text: g.text });
       if (!res || res.error) return toast(res?.error || "The extension was reloaded. Refresh this page.", { error: true }), "error";
       if (res.text === g.text) return toast("Already lean: nothing safe to cut."), "lean";
       const fullBefore = E.readAll(g.el);
@@ -688,18 +688,18 @@
     if (g) return toast("The text box is empty.", { error: true }), "empty";
     const sel = (window.getSelection()?.toString() || selectionText || "").trim();
     if (sel) {
-      const res = await send({ type: "pith:optimize", text: sel });
+      const res = await send({ type: "prompt4dummies:optimize", text: sel });
       if (!res || res.error) return toast(res?.error || "The extension was reloaded. Refresh this page.", { error: true }), "error";
       const ok = E.copyText(res.text);
       toast(ok ? `Copied the optimized text (${fmtPct(res.stats)} tokens).` : "Couldn't copy to the clipboard.", { error: !ok });
-      if (ok) send({ type: "pith:commit", before: sel, after: res.text, engine: res.engine });
+      if (ok) send({ type: "prompt4dummies:commit", before: sel, after: res.text, engine: res.engine });
       return ok ? "copied" : "error";
     }
     toast("Click into a text box (or select some text) first.", { error: true });
     return "nothing";
   }
 
-  globalThis.__pithOverlay = {
+  globalThis.__prompt4dummiesOverlay = {
     trigger,
     // Small read-only snapshot for the automated end-to-end test.
     inspect: () => ({

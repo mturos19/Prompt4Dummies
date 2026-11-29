@@ -1,10 +1,10 @@
 // Content-script helpers for reading and replacing text in a page's text box.
 // Classic script (content scripts can't be ES modules). Loaded by the manifest
 // on AI chat sites and injected on demand elsewhere; the guard makes repeat
-// injection a no-op. Exposes globalThis.__pithEditor in the extension's
+// injection a no-op. Exposes globalThis.__prompt4dummiesEditor in the extension's
 // isolated world only, never to the page.
 (() => {
-  if (globalThis.__pithEditor) return;
+  if (globalThis.__prompt4dummiesEditor) return;
 
   const TEXT_INPUT_TYPES = ["text", "search", "url", "email", ""];
   const wait = (ms) => new Promise((r) => setTimeout(r, ms));
@@ -216,5 +216,5 @@
     return ok;
   }
 
-  globalThis.__pithEditor = { editableFrom, findComposer, isVisible, readAll, stateFor, grab, put, copyText };
+  globalThis.__prompt4dummiesEditor = { editableFrom, findComposer, isVisible, readAll, stateFor, grab, put, copyText };
 })();

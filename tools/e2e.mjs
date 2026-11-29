@@ -54,7 +54,7 @@ window.mkEditor = (mount, attrs) => new EditorView(mount, {
 });
 window.pmTextOf = (v) => v.state.doc.textBetween(0, v.state.doc.content.size, "\\n");`;
 
-const TEST_PAGE = `<!doctype html><html><head><meta charset="utf-8"><title>pith e2e</title></head><body>
+const TEST_PAGE = `<!doctype html><html><head><meta charset="utf-8"><title>prompt4dummies e2e</title></head><body>
 <textarea id="plain"></textarea>
 <div id="react-root"></div>
 <div id="ce" contenteditable="true"></div>
@@ -76,7 +76,7 @@ window.ready = true;
 </script></body></html>`;
 
 const chatPage = ({ title, dark }) => `<!doctype html><html class="${dark ? "dark" : "light"}"><head><meta charset="utf-8"><title>${title}</title>
-<style nonce="pith">
+<style nonce="prompt4dummies">
   body { margin: 0; font: 16px/1.5 system-ui, sans-serif; background: ${dark ? "#212121" : "#faf9f5"}; color: ${dark ? "#ececec" : "#1f1e1d"}; }
   main { height: 100vh; display: flex; flex-direction: column; }
   .log { flex: 1; overflow: auto; padding: 32px max(24px, calc(50% - 360px)); }
@@ -96,7 +96,7 @@ const chatPage = ({ title, dark }) => `<!doctype html><html class="${dark ? "dar
   </div>
   <div class="dock"><form class="composer"><div id="mount"></div><div class="tools"><span>+ &nbsp; Tools</span><span class="send"></span></div></form></div>
 </main>
-<script type="module" nonce="pith">
+<script type="module" nonce="prompt4dummies">
 ${ESM}
 window.pmView = mkEditor(document.getElementById("mount"), ${dark ? '{ id: "prompt-textarea" }' : '{ "aria-label": "Write your prompt to Claude" }'});
 window.pmText = () => pmTextOf(pmView);
@@ -109,14 +109,14 @@ const PAGES = {
 };
 // claude.ai gets a lockdown CSP (stricter than the real site): no inline styles
 // or scripts without a nonce, and Trusted Types with no policies allowed.
-const STRICT_CSP = "default-src 'self' https://esm.sh; script-src 'nonce-pith' https://esm.sh; style-src 'nonce-pith'; require-trusted-types-for 'script'; trusted-types 'none'";
+const STRICT_CSP = "default-src 'self' https://esm.sh; script-src 'nonce-prompt4dummies' https://esm.sh; style-src 'nonce-prompt4dummies'; require-trusted-types-for 'script'; trusted-types 'none'";
 const serve = (req, res) => {
   const host = (req.headers.host || "").split(":")[0];
   res.writeHead(200, { "content-type": "text/html; charset=utf-8", ...(host === "claude.ai" ? { "content-security-policy": STRICT_CSP } : {}) });
   res.end(PAGES[host] || TEST_PAGE);
 };
 
-const tmp = mkdtempSync(join(tmpdir(), "pith-e2e-"));
+const tmp = mkdtempSync(join(tmpdir(), "prompt4dummies-e2e-"));
 const profile = join(tmp, "profile");
 const httpServer = createServer(serve);
 await new Promise((r) => httpServer.listen(0, "127.0.0.1", r));
@@ -126,7 +126,7 @@ let httpsServer = null;
 let httpsPort = 0;
 try {
   execFileSync("openssl", [
-    "req", "-x509", "-newkey", "rsa:2048", "-nodes", "-days", "1", "-subj", "/CN=pith-e2e",
+    "req", "-x509", "-newkey", "rsa:2048", "-nodes", "-days", "1", "-subj", "/CN=prompt4dummies-e2e",
     "-addext", "subjectAltName=DNS:chatgpt.com,DNS:claude.ai",
     "-keyout", join(tmp, "key.pem"), "-out", join(tmp, "cert.pem"),
   ], { stdio: "ignore" });
@@ -216,7 +216,7 @@ async function openTab(url, { width = 1280, height = 860 } = {}) {
   return { targetId, sessionId, contexts };
 }
 const contentWorld = (tab) =>
-  waitFor(() => [...tab.contexts].reverse().find((c) => c.auxData?.type === "isolated" && c.name === "Pith")?.id, 10000);
+  waitFor(() => [...tab.contexts].reverse().find((c) => c.auxData?.type === "isolated" && c.name === "Prompt4Dummies")?.id, 10000);
 
 async function click(sessionId, x, y) {
   for (const type of ["mouseMoved", "mousePressed", "mouseReleased"]) {
@@ -252,7 +252,7 @@ try {
   check("service worker has extension APIs", await waitExpr(swS, "typeof chrome !== 'undefined' && !!chrome.commands"));
   const cmds = await evaluate(swS, "chrome.commands.getAll().then(c => c.map(x => x.name))");
   check("shortcut command registered", cmds.includes("optimize-field"), cmds);
-  const menuErr = await evaluate(swS, `new Promise(r => chrome.contextMenus.update("pith-optimize", {}, () => r(chrome.runtime.lastError?.message || "")))`);
+  const menuErr = await evaluate(swS, `new Promise(r => chrome.contextMenus.update("prompt4dummies-optimize", {}, () => r(chrome.runtime.lastError?.message || "")))`);
   check("context menu created", menuErr === "", menuErr);
   await sleep(400);
   const { targetInfos } = await send("Target.getTargets");
@@ -299,7 +299,7 @@ try {
   const page = await openTab(testUrl);
   check("test page loaded React + ProseMirror", await waitExpr(page.sessionId, "window.ready === true", 30000));
   await evaluate(page.sessionId, readFileSync(join(ROOT, "content/editor.js"), "utf8"));
-  const E = "globalThis.__pithEditor";
+  const E = "globalThis.__prompt4dummiesEditor";
   const RESULT = "Fix the bug.\nKeep tests green.";
   const put = (stateExpr, text) => `(async () => ${E}.put(${stateExpr}, ${JSON.stringify(text)}))()`;
 
@@ -354,7 +354,7 @@ try {
       const ctx = await contentWorld(tab);
       check(`${site.host}: content script injected`, !!ctx);
       if (!ctx) continue;
-      const inspect = () => evaluate(s, "globalThis.__pithOverlay.inspect()", ctx);
+      const inspect = () => evaluate(s, "globalThis.__prompt4dummiesOverlay.inspect()", ctx);
       check(`${site.host}: button enabled for this site`, (await waitFor(async () => (await inspect()).auto)) === true);
       check(`${site.host}: no button while composer is empty`, (await inspect()).pill === null);
 
@@ -438,10 +438,10 @@ try {
       const reinject = `${readFileSync(join(ROOT, "content/editor.js"), "utf8")};
 ${readFileSync(join(ROOT, "content/overlay.js"), "utf8")}`;
       const runTrigger = async () => {
-        await evaluate(s, "globalThis.__pithPrev = globalThis.__pithOverlay", ctx);
+        await evaluate(s, "globalThis.__prompt4dummiesPrev = globalThis.__prompt4dummiesOverlay", ctx);
         await evaluate(s, reinject, ctx);
-        if (!(await evaluate(s, "globalThis.__pithPrev === globalThis.__pithOverlay", ctx))) throw new Error("re-injection replaced the overlay");
-        return evaluate(s, "globalThis.__pithOverlay.trigger({})", ctx);
+        if (!(await evaluate(s, "globalThis.__prompt4dummiesPrev === globalThis.__prompt4dummiesOverlay", ctx))) throw new Error("re-injection replaced the overlay");
+        return evaluate(s, "globalThis.__prompt4dummiesOverlay.trigger({})", ctx);
       };
       const trig = await runTrigger();
       const selPanel = await waitFor(async () => {
