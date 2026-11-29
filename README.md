@@ -1,78 +1,92 @@
 # Prompt4Dummies
 
-A Chrome extension that squeezes rambling, sloppy prompts into lean ones: fewer tokens, same answer.
+**Your prompts, minus the fluff.** A Chrome extension that trims greetings, filler and hedging from what you type into ChatGPT, Claude and co. You get the same answer for fewer tokens.
 
-> "hey chatgpt!! so basically i was wondering if you could pls help me write a python script that reads a csv file and stuff lol thanks in advance!!"
+<p align="center">
+  <img src="docs/panel-light.png" alt="The Squeeze panel over a chat box, with removed words struck through and a 33 to 11 token count (−67%)" width="780">
+</p>
+
+> **hey!! so basically i was wondering if you could pls help me write a python script that reads a csv file and stuff lol thanks in advance!!**
 >
-> → "Help me write a python script that reads a csv file" (≈33 → 11 tokens, −67%)
+> becomes **Help me write a python script that reads a csv file** (33 → 11 tokens, −67%)
+
+## One click, right where you type
+
+A **Squeeze** button sits above the message box with a live token count. Click it to see exactly what gets cut, then press **Replace** (and **Undo** if you change your mind).
+
+<p align="center">
+  <img src="docs/before-after.png" alt="Before: the rambling prompt with a Squeeze button showing about 33 tokens. After: the trimmed prompt, a 'Saved ~22 tokens' toast with Undo, and the button now showing about 11." width="780">
+</p>
+
+Works on **ChatGPT, Claude, Gemini, Perplexity, DeepSeek, Grok, Copilot and Le Chat**, in light and dark themes:
+
+<p align="center">
+  <img src="docs/panel-dark.png" alt="The same Squeeze panel on a dark-themed chat page" width="780">
+</p>
+
+Anywhere else, select text and press **Alt+Shift+P**, or right-click and choose **Squeeze prompt**.
+
+## Pick how hard to squeeze
+
+| | What goes |
+|---|---|
+| **Light** | Greetings, thanks, sign-offs, "please", "Could you…" wrappers |
+| **Balanced** | Plus filler (basically, lol, tbh), wordy phrases ("in order to" → "to"), text-speak, repeated sentences |
+| **Max** | Plus articles, intensifiers and hedges ("I think"), for a telegraphic style |
+| **AI** | Claude rewrites the prompt using your own API key |
+
+The local engine leaves code blocks, quotes, URLs, emails and file paths untouched, and "What can you do?" stays a question.
+
+## Popup and history
+
+Paste anything into the toolbar popup to squeeze it there. Recent prompts and your running total of tokens saved are kept in your browser.
+
+<p align="center">
+  <img src="docs/popup.png" alt="The toolbar popup: the Squeeze tab with a −48% result, and the History tab with a saved prompt" width="700">
+</p>
+
+## Settings
+
+Choose a default strength, turn the button on or off per site, skip the preview with "Replace instantly", or add a Claude API key for AI rewrites.
+
+<p align="center">
+  <img src="docs/options.png" alt="The settings page: how-to steps, strength picker with live preview, per-site toggles, Claude API key and privacy options" width="560">
+</p>
+
+## Private by default
+
+Local squeezing runs entirely in your browser and sends nothing anywhere. AI mode sends your prompt only to `api.anthropic.com`, with a key that stays in this browser profile. The extension reads only the message box on the chat sites above, and other pages only when you use the shortcut, the right-click menu or the popup.
 
 ## Install
 
-1. Open `chrome://extensions` and turn on **Developer mode** (top right).
-2. Click **Load unpacked** and pick this folder.
-3. Pin the icon from the puzzle-piece menu.
+Not on the Chrome Web Store yet. Download or clone this repo, open `chrome://extensions`, turn on **Developer mode** and choose **Load unpacked**.
 
-## Use
-
-**In ChatGPT, Claude, Gemini, Perplexity, DeepSeek, Grok, Copilot and Le Chat:** start typing and a **Squeeze** button with a live token count appears above the message box. Click it to open the preview panel:
-
-- **Removed words** are struck through in red and **rewrites** are shown in green. Switch to **Edit** to tweak the result.
-- **Strength:** Light / Balanced / Max / AI (keys **1** to **4**).
-- **Replace** (or **Enter**) puts the result in the message box. The confirmation toast has **Undo**. **Copy** copies the result instead, and **Esc** closes the panel.
-- To squeeze only part of the prompt, select it first.
-
-**In any other text box:** press **Alt+Shift+P** or right-click → **Squeeze prompt**. You get the same panel, anchored to that box. On selected page text, the lean version is copied to the clipboard.
-
-**Toolbar popup:**
-- Paste text, or let it load what you typed in the chat tab.
-- Press **Ctrl+Enter**, review the diff, then **Copy** or **Insert** it back into the page.
-- The **History** tab keeps your recent prompts (local only), and the header shows your total tokens saved.
-
-Settings (gear icon) set the default strength, per-site button toggles, "Replace instantly" (skip the preview), the Claude API key and model, and history/privacy. The shortcut can be changed at `chrome://extensions/shortcuts`.
-
-## Strengths
-
-| | Removes |
-|---|---|
-| **Light** | Greetings, thanks and sign-offs, "please", request wrappers ("Could you…" → imperative) |
-| **Balanced** | All of Light, plus filler (basically, lol, tbh…), question preambles, wordy phrases ("in order to" → "to"), text-speak ("w/o", "bc"), repeated sentences, invisible characters |
-| **Max** | All of Balanced, plus articles, intensifiers, hedges ("I think") and markdown emphasis, for a telegraphic style |
-| **AI** | Claude rewrites the prompt with your API key (each rewrite is a small paid call; falls back to Local on any error) |
-
-The local engine never touches code blocks, inline code, quoted strings, URLs, emails or file paths. It only strips request wrappers at the start of a sentence, so "What can you do?" stays as it is. Token counts are estimates, typically within 10–20% for English.
-
-AI mode defaults to Claude Opus 5.5 at low effort (Sonnet 5.5 and Haiku 5.5 are cheaper options), with the API's server-side refusal fallback enabled where the model supports it.
-
-## Privacy
-
-Local mode sends nothing anywhere. The API key and history live in `chrome.storage.local` in this browser profile, and the key is sent only to `api.anthropic.com`. The extension reads the message box on the listed chat sites, and any other page only when you use the shortcut, the menu or the popup (`activeTab`).
-
-## Develop
+<details>
+<summary><b>Development</b></summary>
 
 No build step and no dependencies.
 
 ```sh
-npm test                    # unit tests: compressor, diff, API client, manifest/site list
-npm run e2e                 # loads the extension in headless Chrome (see below)
-python tools/make_icons.py  # regenerate icons (needs Pillow)
+npm test                           # unit tests
+npm run e2e                        # end-to-end run in headless Chrome (needs openssl)
+npm run e2e -- --shots shots       # same, saving screenshots
+python tools/make_icons.py         # regenerate icons (needs Pillow)
 ```
 
-`npm run e2e` (needs Chrome, network access and `openssl`) does three things:
-- Loads the extension and checks the popup and options page.
-- Tests the text-replacement code against a textarea, a React textarea, contenteditable and ProseMirror.
-- Serves ChatGPT- and Claude-style pages at the real `https://chatgpt.com` and `https://claude.ai` origins, the Claude one under a lockdown CSP with Trusted Types. It then types into them, clicks Squeeze, presses Replace and Undo, and exercises strength keys, selection-only squeezing, instant mode and per-site toggles.
-
-Add `--shots <dir>` to save screenshots.
+The e2e run loads the extension and drives the popup and settings page. It also checks text replacement in plain, React, contenteditable and ProseMirror editors. Then it squeezes prompts on ChatGPT- and Claude-style pages served at the real origins, including under a strict CSP with Trusted Types.
 
 | Path | What |
 |---|---|
 | `manifest.json` | MV3 manifest |
 | `background.js` | Message hub, shortcut and right-click menu |
 | `content/editor.js` | Reads and replaces text in any text box or rich editor |
-| `content/overlay.js` | In-page Squeeze button, preview panel and toasts (closed shadow DOM) |
-| `lib/compressor.js` | Local rule engine + token estimate |
+| `content/overlay.js` | Squeeze button, preview panel and toasts (closed shadow DOM) |
+| `lib/compressor.js` | Local rule engine and token estimate |
 | `lib/diff.js` | Word-level diff for the preview |
 | `lib/ai.js` | Claude API call |
-| `lib/optimize.js` | Settings, engine selection with fallback, history and stats |
+| `lib/optimize.js` | Settings, engine choice with fallback, history and stats |
 | `lib/sites.js` | Supported chat sites |
 | `popup/`, `options/`, `ui/` | Popup, settings page, shared styles |
+| `docs/` | README images |
+
+</details>

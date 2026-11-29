@@ -264,6 +264,7 @@ try {
   check("options: preview shows a diff", await waitExpr(opt.sessionId, "document.querySelectorAll('#preview del').length > 3"));
   await evaluate(opt.sessionId, "document.querySelector('input[name=strength][value=aggressive]').click()");
   check("options: saves strength", await waitExpr(opt.sessionId, "chrome.storage.local.get(['mode','level']).then(s => s.mode === 'local' && s.level === 'aggressive')"));
+  await waitExpr(opt.sessionId, "document.getElementById('savedToast').hidden", 3000);
   await shot(opt.sessionId, "options", true);
   await evaluate(opt.sessionId, "document.querySelector('input[name=strength][value=balanced]').click()");
   await waitExpr(opt.sessionId, "chrome.storage.local.get('level').then(s => s.level === 'balanced')");
@@ -372,6 +373,7 @@ try {
       check(`${site.host}: theme matches the page (${site.theme})`, pillState?.theme === site.theme, pillState?.theme);
       const formRect = await evaluate(s, "JSON.parse(JSON.stringify(document.querySelector('.composer').getBoundingClientRect()))");
       check(`${site.host}: button sits just above the composer`, pillState && pillState.pill.y + pillState.pill.height <= formRect.y && pillState.pill.y > formRect.y - 50, { pill: pillState?.pill, formRect });
+      await sleep(250); // let the pop-in animation finish
       await shot(s, `${site.host}-1-pill`);
 
       // Open the panel.
@@ -405,11 +407,11 @@ try {
         return st.toast ? st : null;
       }, 3000);
       check(`${site.host}: confirmation toast with Undo`, /Saved ~\d+ tokens/.test(afterReplace?.toast || "") && !!afterReplace?.toastAction, afterReplace?.toast);
-      await shot(s, `${site.host}-3-replaced`);
       const newCount = await waitFor(async () => {
         const st = await inspect();
         return st.pill && st.count !== pillState.count ? st.count : null;
       }, 3000);
+      await shot(s, `${site.host}-3-replaced`);
       check(`${site.host}: button token count refreshes after Replace`, !!newCount, { before: pillState.count, after: newCount });
 
       // Undo from the toast.
