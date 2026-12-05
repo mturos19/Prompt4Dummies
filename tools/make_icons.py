@@ -4,29 +4,18 @@ from pathlib import Path
 from PIL import Image, ImageDraw
 
 OUT = Path(__file__).resolve().parent.parent / "icons"
-TOP_LEFT = (124, 92, 255)  # violet
-BOTTOM_RIGHT = (61, 123, 255)  # blue
-FG = (255, 255, 255, 255)
-
-
-def gradient(s: int) -> Image.Image:
-    g = Image.new("RGBA", (s, s))
-    px = g.load()
-    for y in range(s):
-        for x in range(s):
-            t = (x + y) / (2 * (s - 1))
-            px[x, y] = tuple(round(a + (b - a) * t) for a, b in zip(TOP_LEFT, BOTTOM_RIGHT)) + (255,)
-    return g
+YELLOW = (255, 212, 0, 255)  # "for dummies" yellow
+BLACK = (10, 10, 10, 255)
+FG = BLACK
 
 
 def draw(size: int) -> Image.Image:
     s = size * 4  # supersample for smooth edges
-    mask = Image.new("L", (s, s), 0)
-    ImageDraw.Draw(mask).rounded_rectangle([0, 0, s - 1, s - 1], radius=int(s * 0.24), fill=255)
-    img = Image.new("RGBA", (s, s), (0, 0, 0, 0))
-    img.paste(gradient(s), (0, 0), mask)
-
+    # Square yellow tile with a hard black edge, Win95-style (no rounding).
+    img = Image.new("RGBA", (s, s), BLACK)
     d = ImageDraw.Draw(img)
+    edge = max(4, round(s * 0.07))
+    d.rectangle([edge, edge, s - 1 - edge, s - 1 - edge], fill=YELLOW)
     cx = cy = s / 2
     h = s * 0.25  # arrow half-height
     bar_w = s * 0.085

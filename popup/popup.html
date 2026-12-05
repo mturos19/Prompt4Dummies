@@ -7,14 +7,11 @@
   <link rel="stylesheet" href="popup.css">
 </head>
 <body>
-  <header class="top">
+  <header class="titlebar top">
     <span class="logo"><svg viewBox="0 0 24 24" aria-hidden="true"><rect x="10.9" y="3.5" width="2.2" height="17" rx="1.1" fill="currentColor"/><path d="M8.6 12 2.8 6.6v10.8zM15.4 12l5.8-5.4v10.8z" fill="currentColor"/></svg></span>
-    <div class="title">
-      <b>Prompt4Dummies</b>
-      <span class="saved" id="saved" title="Estimated tokens saved by prompts you used">0 tokens saved</span>
-    </div>
-    <button class="icon-btn" id="settings" title="Settings" aria-label="Settings">
-      <svg viewBox="0 0 24 24" aria-hidden="true"><path fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" d="M12 15a3 3 0 1 0 0-6 3 3 0 0 0 0 6z"/><path fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" d="M19.4 15a1.7 1.7 0 0 0 .3 1.8l.1.1a2 2 0 1 1-2.8 2.8l-.1-.1a1.7 1.7 0 0 0-1.8-.3 1.7 1.7 0 0 0-1 1.5V21a2 2 0 1 1-4 0v-.1a1.7 1.7 0 0 0-1.1-1.5 1.7 1.7 0 0 0-1.8.3l-.1.1a2 2 0 1 1-2.8-2.8l.1-.1a1.7 1.7 0 0 0 .3-1.8 1.7 1.7 0 0 0-1.5-1H3a2 2 0 1 1 0-4h.1a1.7 1.7 0 0 0 1.5-1.1 1.7 1.7 0 0 0-.3-1.8l-.1-.1a2 2 0 1 1 2.8-2.8l.1.1a1.7 1.7 0 0 0 1.8.3H9a1.7 1.7 0 0 0 1-1.5V3a2 2 0 1 1 4 0v.1a1.7 1.7 0 0 0 1 1.5 1.7 1.7 0 0 0 1.8-.3l.1-.1a2 2 0 1 1 2.8 2.8l-.1.1a1.7 1.7 0 0 0-.3 1.8V9a1.7 1.7 0 0 0 1.5 1H21a2 2 0 1 1 0 4h-.1a1.7 1.7 0 0 0-1.5 1z"/></svg>
+    <span class="ttl">Prompt4Dummies.exe</span>
+    <button class="ctl" id="settings" title="Settings" aria-label="Settings">
+      <svg viewBox="0 0 24 24" aria-hidden="true"><path fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round" d="M12 15a3 3 0 1 0 0-6 3 3 0 0 0 0 6z"/><path fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round" d="M19.4 15a1.7 1.7 0 0 0 .3 1.8l.1.1a2 2 0 1 1-2.8 2.8l-.1-.1a1.7 1.7 0 0 0-1.8-.3 1.7 1.7 0 0 0-1 1.5V21a2 2 0 1 1-4 0v-.1a1.7 1.7 0 0 0-1.1-1.5 1.7 1.7 0 0 0-1.8.3l-.1.1a2 2 0 1 1-2.8-2.8l.1-.1a1.7 1.7 0 0 0 .3-1.8 1.7 1.7 0 0 0-1.5-1H3a2 2 0 1 1 0-4h.1a1.7 1.7 0 0 0 1.5-1.1 1.7 1.7 0 0 0-.3-1.8l-.1-.1a2 2 0 1 1 2.8-2.8l.1.1a1.7 1.7 0 0 0 1.8.3H9a1.7 1.7 0 0 0 1-1.5V3a2 2 0 1 1 4 0v.1a1.7 1.7 0 0 0 1 1.5 1.7 1.7 0 0 0 1.8-.3l.1-.1a2 2 0 1 1 2.8 2.8l-.1.1a1.7 1.7 0 0 0-.3 1.8V9a1.7 1.7 0 0 0 1.5 1H21a2 2 0 1 1 0 4h-.1a1.7 1.7 0 0 0-1.5 1z"/></svg>
     </button>
   </header>
 
@@ -23,13 +20,14 @@
     <button role="tab" id="tabBtn-hist" aria-selected="false" aria-controls="tab-hist">History <span class="count" id="histCount" hidden></span></button>
   </nav>
 
+  <div class="sheet">
   <section id="tab-opt" role="tabpanel" aria-labelledby="tabBtn-opt">
     <div class="field-head">
-      <label for="input">Your prompt</label>
+      <label for="input">Your prompt:</label>
       <span class="from" id="fromHint" hidden></span>
       <span class="tok" id="inTok">~0 tokens</span>
     </div>
-    <textarea id="input" rows="4" placeholder="Paste a rambling prompt here, or open this on ChatGPT / Claude to load what you typed there…" spellcheck="true"></textarea>
+    <textarea id="input" class="notebook" rows="4" placeholder="Paste a rambling prompt here, or open this on ChatGPT / Claude to load what you typed there…" spellcheck="true"></textarea>
     <div class="under">
       <button class="btn sm subtle" id="fromPage" type="button" hidden>
         <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 4v11m0 0-4-4m4 4 4-4M5 20h14" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></svg>
@@ -67,8 +65,8 @@
         </div>
       </div>
       <div class="bar"><i id="bar" style="width:100%"></i></div>
-      <div class="diff box" id="diff"></div>
-      <textarea id="output" rows="6" spellcheck="true" aria-label="Optimized prompt" hidden></textarea>
+      <div class="diff box notebook" id="diff"></div>
+      <textarea id="output" class="notebook" rows="6" spellcheck="true" aria-label="Optimized prompt" hidden></textarea>
       <div class="result-actions">
         <button class="btn" id="copy" type="button">
           <svg viewBox="0 0 24 24" aria-hidden="true"><rect x="8" y="8" width="12" height="12" rx="2.5" fill="none" stroke="currentColor" stroke-width="2"/><path d="M16 8V6a2 2 0 0 0-2-2H6a2 2 0 0 0-2 2v8a2 2 0 0 0 2 2h2" fill="none" stroke="currentColor" stroke-width="2"/></svg>
@@ -88,11 +86,15 @@
       <button class="btn sm subtle" id="clearHist" type="button">Clear history</button>
     </div>
     <ul class="hist" id="histList"></ul>
-    <p class="empty" id="histEmpty">Prompts you copy or insert show up here, so you can reuse them.</p>
+    <p class="empty" id="histEmpty">Nothing here yet. Prompts you copy or insert land in this notebook so you can reuse them.</p>
   </section>
 
-  <footer>
-    <span>Look for the <b>Squeeze</b> button in ChatGPT, Claude &amp; co.</span>
+  </div>
+
+  <p class="tip"><b>Tip:</b> look for the <b>Squeeze</b> button in ChatGPT, Claude &amp; co.</p>
+
+  <footer class="status">
+    <span class="saved" id="saved" title="Estimated tokens saved by prompts you used">0 tokens saved</span>
     <span>Any text box: <kbd id="shortcut">Alt+Shift+P</kbd></span>
   </footer>
 
