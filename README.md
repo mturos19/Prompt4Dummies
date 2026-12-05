@@ -31,8 +31,8 @@ Anywhere else, select text and press **Alt+Shift+P**, or right-click and choose 
 | | What goes |
 |---|---|
 | **Light** | Greetings, thanks, sign-offs, apologies, "please", and wrappers like "Is there any way you could…" or "If you could X, that would be great" |
-| **Balanced** | Plus filler (basically, lol, tbh), wordy phrases ("in order to" → "to"), text-speak, repeated sentences, and roundabout asks: "help me write X for me" → "Write X", "tell me what the capital is" → "What is the capital?" |
-| **Max** | Plus articles, intensifiers and hedges ("I think"), for a telegraphic style |
+| **Balanced** | Plus filler (basically, lol, tbh), wordy phrases ("in order to" → "to"), text-speak, repeated sentences, and roundabout asks: "help me write X for me" → "Write X", "do you know why it crashes" → "Why does it crash?", "I need to write an email… can you write it?" → "Write an email…" |
+| **Max** | Plus intensifiers, hedges ("I think") and soft asides ("if possible", "What do you think?") |
 | **AI** | Claude rewrites the prompt using your own API key |
 
 The local engine leaves code blocks, quotes, URLs, emails and file paths untouched, and "What can you do?" stays a question.

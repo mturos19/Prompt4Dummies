@@ -72,8 +72,8 @@ test("request wrappers become direct instructions", () => {
 
 test("question wrappers are unwrapped", () => {
   assert.equal(B("Can you please tell me what the capital of Australia is?"), "What is the capital of Australia?");
-  assert.equal(B("Do you have any idea why it crashes?"), "Why it crashes?");
-  assert.equal(B("I have been trying to figure out for a really long time how to center a div."), "How to center a div.");
+  assert.equal(B("Do you have any idea why it crashes?"), "Why does it crash?");
+  assert.equal(B("I have been trying to figure out for a really long time how to center a div."), "How to center a div?");
   assert.equal(B("Can you take a look at it and tell me what is wrong with it?"), "What is wrong with it?");
   assert.equal(B("Basically what I want to do is I want to create a function."), "I want to create a function.");
 });
@@ -90,12 +90,12 @@ test("labels keep their colon", () => {
   assert.equal(B("I just need the main points."), "I need the main points.");
 });
 
-test("max keeps articles that carry meaning", () => {
+test("max keeps grammar intact", () => {
   assert.equal(X("I read a few articles."), "I read a few articles.");
   assert.equal(X("Study 30 minutes a day."), "Study 30 minutes a day.");
   assert.equal(X("Make it fun but not over the top."), "Make it fun but not over the top.");
   assert.equal(X("What kind of dog is best?"), "What kind of dog is best?");
-  assert.equal(X("Write me a poem. What do you think?"), "Write poem.");
+  assert.equal(X("Write me a poem. What do you think?"), "Write a poem.");
 });
 
 test("never touches code, quotes, URLs, emails or paths", () => {
@@ -116,9 +116,54 @@ test("light level keeps filler and wordy phrases", () => {
   assert.equal(L("Hi! Could you please basically explain this in order to learn"), "Basically explain this in order to learn");
 });
 
-test("aggressive level drops articles but not variables", () => {
-  assert.equal(X("Option a or b, choose the best one. The function is slow."), "Option a or b, choose best one. Function is slow.");
-  assert.equal(X("I think the bug is really in the parser"), "Bug is in parser");
+test("aggressive level drops hedges and intensifiers", () => {
+  assert.equal(X("Option a or b, choose the best one. The function is slow."), "Option a or b, choose the best one. The function is slow.");
+  assert.equal(X("I think the bug is really in the parser"), "The bug is in the parser");
+});
+
+test("unwrapped indirect questions become real questions", () => {
+  assert.equal(B("Do you have any idea what I might be doing wrong?"), "What might I be doing wrong?");
+  assert.equal(B("Do you know why it is slow?"), "Why is it slow?");
+  assert.equal(B("I'm trying to figure out how I fix this."), "How do I fix this?");
+  assert.equal(B("Do you know what it does?"), "What does it do?");
+  assert.equal(B("I want to understand how my savings account grows."), "Explain how my savings account grows.");
+  assert.equal(B("What I mean is simple."), "What I mean is simple."); // not unwrapped, not touched
+  assert.equal(B("Do you know what it is?"), "What is it?");
+  assert.equal(B("Do you know where they were?"), "Where were they?");
+  assert.equal(B("Do you know what it has?"), "Explain what it has.");
+  assert.equal(B("Do you know how it focuses the lens?"), "Explain how it focuses the lens.");
+  assert.equal(B("Do you know where the config file is?"), "Where is the config file?");
+  assert.equal(B("I was wondering how they built it."), "Explain how they built it.");
+});
+
+test("a stated intent and a later 'write it' merge into one request", () => {
+  assert.equal(B("I need to write an email to my boss. Can you write it for me? Keep it short."), "Write an email to my boss. Keep it short.");
+  assert.equal(B("I want to create a function that sums a list. Can you write that in Python for me?"), "Write a Python function that sums a list.");
+  assert.equal(B("It's for school and I need to write an intro. Could you write one?"), "It's for school. Write an intro.");
+  assert.equal(B("I need to write it today. Write it."), "I need to write it today. Write it."); // no object to carry over
+  // "Make it X" is a property of the thing, not the request: both sentences stay.
+  assert.equal(B("I need to write a cover letter. Can you make it sound enthusiastic?"), "I need to write a cover letter. Make it sound enthusiastic.");
+  assert.equal(B("I need to make a cake. Make it chocolate."), "I need to make a cake. Make it chocolate.");
+  assert.equal(B("For work, I need to write a report. Can you write it?"), "For work, I need to write a report. Write it.");
+});
+
+test("repeated subject and modal are folded", () => {
+  assert.equal(B("It should be short and it should rhyme."), "It should be short and rhyme.");
+  assert.equal(B("It should be short and it must rhyme."), "It should be short and it must rhyme.");
+});
+
+test("I've-tried-everything filler goes, real attempts stay", () => {
+  assert.equal(B("Why is it slow? I've tried a bunch of things but nothing seems to work."), "Why is it slow?");
+  assert.equal(B("I have tried different colors for the button."), "I have tried different colors for the button.");
+});
+
+test("sentence case is fixed in sloppy text", () => {
+  assert.equal(B("she likes cats. we have a dog. i think i'm stuck"), "She likes cats. We have a dog. I think I'm stuck");
+  assert.equal(B("Use a lib, e.g. axios. node.js is fine."), "Use a lib, e.g. axios. node.js is fine.");
+  assert.equal(B("Loop for i in range(3)"), "Loop for i in range(3)");
+  assert.equal(B("Run the tests. npm test fails on CI."), "Run the tests. npm test fails on CI."); // writer uses capitals: leave casing
+  assert.equal(B("so like why does it crash?"), "Why does it crash?");
+  assert.equal(B("Like what?"), "Like what?");
 });
 
 test("sign-offs only removed when they stand alone", () => {
@@ -192,5 +237,5 @@ test("invisible characters are normalised", () => {
 });
 
 test("max level strips markdown emphasis but not code", () => {
-  assert.equal(X("Return **only** the JSON and `**kwargs`"), "Return only JSON and `**kwargs`");
+  assert.equal(X("Return **only** the JSON and `**kwargs`"), "Return only the JSON and `**kwargs`");
 });
