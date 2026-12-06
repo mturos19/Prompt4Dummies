@@ -1,1 +1,4 @@
 node_modules
+store/raw/
+store/*.zip
+__pycache__/

@@ -55,7 +55,7 @@ Choose a default strength, turn the button on or off per site, skip the preview 
 
 ## Private by default
 
-Local squeezing runs entirely in your browser and sends nothing anywhere. AI mode sends your prompt only to `api.anthropic.com`, with a key that stays in this browser profile. The extension reads only the message box on the chat sites above, and other pages only when you use the shortcut, the right-click menu or the popup.
+Local squeezing runs entirely in your browser and sends nothing anywhere. AI mode sends your prompt only to `api.anthropic.com`, with a key that stays in this browser profile. The extension reads only the message box on the chat sites above, and other pages only when you use the shortcut, the right-click menu or the popup. Full details: [privacy policy](PRIVACY.md).
 
 ## Install
 
@@ -72,6 +72,7 @@ npm run bench                      # token savings per strength on 30 real-world
 npm run e2e                        # end-to-end run in headless Chrome (needs openssl)
 npm run e2e -- --shots shots       # same, saving screenshots
 python tools/make_icons.py         # regenerate icons (needs Pillow)
+python tools/store_assets.py       # Web Store zip, screenshots, promo tile into store/ (after e2e --shots store/raw)
 ```
 
 The e2e run loads the extension and drives the popup and settings page. It also checks text replacement in plain, React, contenteditable and ProseMirror editors. Then it squeezes prompts on ChatGPT- and Claude-style pages served at the real origins, including under a strict CSP with Trusted Types.
