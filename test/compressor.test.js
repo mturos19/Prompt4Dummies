@@ -134,6 +134,30 @@ test("unwrapped indirect questions become real questions", () => {
   assert.equal(B("Do you know how it focuses the lens?"), "Explain how it focuses the lens.");
   assert.equal(B("Do you know where the config file is?"), "Where is the config file?");
   assert.equal(B("I was wondering how they built it."), "Explain how they built it.");
+  // "do"/"have" as the main verb, not a helper.
+  assert.equal(B("Do you know how it does that?"), "How does it do that?");
+  assert.equal(B("Do you know why I have to restart it?"), "Why do I have to restart it?");
+  assert.equal(B("Do you know why it has to restart?"), "Why does it have to restart?");
+  assert.equal(B("Do you know what it did to the file?"), "What did it do to the file?");
+  assert.equal(B("Do you know how they did it?"), "How did they do it?");
+  assert.equal(B("Do you know why we need semicolons?"), "Why do we need semicolons?");
+  // Contractions.
+  assert.equal(B("Do you know why it's slow?"), "Why is it slow?");
+  assert.equal(B("Do you know why it's been slow?"), "Why has it been slow?");
+  assert.equal(B("Do you know why it doesn't work?"), "Why doesn't it work?");
+  assert.equal(B("Do you know why they're late?"), "Why are they late?");
+  // Already in question order.
+  assert.equal(B("Do you know which library is best for charts?"), "Which library is best for charts?");
+  assert.equal(B("I want to know how many calories are in an apple."), "How many calories are in an apple?");
+  assert.equal(B("Do you know what time it is?"), "Explain what time it is.");
+  assert.equal(B("Do you know why it does not work?"), "Why does it not work?");
+  assert.equal(B("Do you know what it does?"), "What does it do?");
+  // Subject questions keep their order.
+  assert.equal(B("Do you know who wrote this?"), "Who wrote this?");
+  assert.equal(B("Do you know what happened?"), "What happened?");
+  assert.equal(B("Do you know why it dies?"), "Why does it die?");
+  assert.equal(B("Do you know why it flies?"), "Why does it fly?");
+  assert.equal(B("Do you know why python 3.12 is slow?"), "Explain why python 3.12 is slow.");
 });
 
 test("a stated intent and a later 'write it' merge into one request", () => {
@@ -150,6 +174,9 @@ test("a stated intent and a later 'write it' merge into one request", () => {
 test("repeated subject and modal are folded", () => {
   assert.equal(B("It should be short and it should rhyme."), "It should be short and rhyme.");
   assert.equal(B("It should be short and it must rhyme."), "It should be short and it must rhyme.");
+  // A "not" would spread to the second part.
+  assert.equal(B("It must not crash and it must log errors."), "It must not crash and it must log errors.");
+  assert.equal(B("It shouldn't use globals and it should be fast."), "It shouldn't use globals and it should be fast.");
 });
 
 test("I've-tried-everything filler goes, real attempts stay", () => {
@@ -161,9 +188,13 @@ test("sentence case is fixed in sloppy text", () => {
   assert.equal(B("she likes cats. we have a dog. i think i'm stuck"), "She likes cats. We have a dog. I think I'm stuck");
   assert.equal(B("Use a lib, e.g. axios. node.js is fine."), "Use a lib, e.g. axios. node.js is fine.");
   assert.equal(B("Loop for i in range(3)"), "Loop for i in range(3)");
+  assert.equal(B("it crashes when i click it. where do i start"), "It crashes when I click it. Where do I start");
+  assert.equal(B("Stop if i is 0."), "Stop if i is 0.");
   assert.equal(B("Run the tests. npm test fails on CI."), "Run the tests. npm test fails on CI."); // writer uses capitals: leave casing
   assert.equal(B("so like why does it crash?"), "Why does it crash?");
   assert.equal(B("Like what?"), "Like what?");
+  assert.equal(B("Like what you did before, make it blue."), "Like what you did before, make it blue.");
+  assert.equal(B("Like, why does it crash?"), "Why does it crash?");
 });
 
 test("sign-offs only removed when they stand alone", () => {
