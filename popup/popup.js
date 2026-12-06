@@ -12,7 +12,7 @@ const segButtons = [...document.querySelectorAll(".seg button")];
 const DESCRIPTIONS = {
   light: "Removes greetings, thanks and politeness. Nothing else changes.",
   balanced: "Also cuts filler, wordy phrases and repeated sentences. Recommended.",
-  aggressive: "Telegraphic: also drops articles and hedges. Models read it fine.",
+  aggressive: "Also drops hedges (\"I think\"), intensifiers and soft asides.",
   ai: "Claude rewrites the whole prompt (uses your API key).",
 };
 
